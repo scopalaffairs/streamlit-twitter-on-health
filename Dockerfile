@@ -1,4 +1,11 @@
 FROM python:3.11-slim
+# shortcut: full apt upgrade from Debian security (openssl, zlib1g, libzstd) until the python base image ships them; drop the step then
+# set --build-arg SECURITY_REFRESH=<date> on a redeploy: a changed value invalidates this layer, otherwise a cached copy keeps the old packages
+ARG SECURITY_REFRESH=
+RUN echo "security refresh: ${SECURITY_REFRESH}" \
+ && apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir "pip>=26.2.2" && pip install --no-cache-dir -r requirements.txt
