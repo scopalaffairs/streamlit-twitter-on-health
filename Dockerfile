@@ -9,6 +9,10 @@ RUN echo "security refresh: ${SECURITY_REFRESH}" \
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir "pip>=26.2.2" && pip install --no-cache-dir -r requirements.txt
+
+# Runtime braucht weder pip noch Build-Tools; deren mitgelieferte setuptools/wheel/jaraco.context-Versionen
+# meldet der Scanner (CVE-Funde), obwohl der Dienst sie nicht nutzt. Wie in astrocarto entfernen.
+RUN pip uninstall -y pip setuptools wheel
 COPY . .
 EXPOSE 8501
 ENV PYTHONUNBUFFERED=1
